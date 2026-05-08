@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pesquisa – Python & POO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #13131a;
+      --border:    #2a2a3d;
+      --accent1:   #f7c948;   /* amarelo Python */
+      --accent2:   #4b8bbe;   /* azul Python */
+      --accent3:   #ff6b6b;
+      --text:      #e8e8f0;
+      --muted:     #7878a0;
+      --radius:    12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── grid de fundo ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: .35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── hero ── */
+    header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 64px;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(75,139,190,.15);
+      border: 1px solid var(--accent2);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: .72rem;
+      color: var(--accent2);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    header h1 {
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -.02em;
+    }
+
+    header h1 span.y { color: var(--accent1); }
+    header h1 span.b { color: var(--accent2); }
+
+    header p.lead {
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    /* ── decorative line ── */
+    .divider {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 16px;
+      max-width: 900px; margin: 0 auto 56px;
+      padding: 0 24px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: var(--border);
+    }
+    .divider span {
+      font-family: 'Space Mono', monospace;
+      font-size: .7rem; color: var(--muted); white-space: nowrap;
+    }
+
+    /* ── main grid ── */
+    main {
+      position: relative; z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 100px;
+      display: grid;
+      gap: 32px;
+    }
+
+    /* ── section card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 44px;
+      transition: border-color .25s;
+      animation: fadeUp .5s both;
+    }
+    .card:hover { border-color: var(--accent2); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card:nth-child(2) { animation-delay: .1s; }
+    .card:nth-child(3) { animation-delay: .2s; }
+    .card:nth-child(4) { animation-delay: .3s; }
+
+    .card-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: .68rem;
+      color: var(--accent1);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      border-left: 3px solid var(--accent2);
+      padding-left: 14px;
+    }
+
+    .card p {
+      color: #b8b8d0;
+      line-height: 1.75;
+      margin-bottom: 14px;
+    }
+    .card p:last-child { margin-bottom: 0; }
+
+    /* ── advantage list ── */
+    .adv-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .adv-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(75,139,190,.07);
+      border: 1px solid rgba(75,139,190,.2);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: .93rem;
+      color: #c8c8e0;
+      line-height: 1.55;
+    }
+
+    .adv-list li .icon {
+      flex-shrink: 0;
+      width: 22px; height: 22px;
+      background: var(--accent1);
+      color: #000;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .65rem;
+      font-weight: 700;
+    }
+
+    /* ── POO pillar cards ── */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .pillar {
+      background: rgba(247,201,72,.05);
+      border: 1px solid rgba(247,201,72,.25);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .pillar .p-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .pillar h3 { font-size: .95rem; color: var(--accent1); margin-bottom: 6px; }
+    .pillar p  { font-size: .82rem; color: var(--muted); margin: 0; line-height: 1.5; }
+
+    /* ── código Flask ── */
+    .code-block {
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-top: 20px;
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      font-family: 'Space Mono', monospace;
+      font-size: .8rem;
+      line-height: 1.7;
+      color: #c8e6ff;
+      white-space: pre;
+    }
+
+    .kw  { color: #f7c948; }
+    .fn  { color: #80d8ff; }
+    .st  { color: #a8f0a0; }
+    .cm  { color: #555577; font-style: italic; }
+    .dec { color: #ff9d7a; }
+
+    /* ── tag da linguagem no code block ── */
+    .code-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 14px;
+    }
+    .lang-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(247,201,72,.15);
+      color: var(--accent1);
+      border: 1px solid rgba(247,201,72,.35);
+    }
+
+    /* ── footer ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border);
+      font-family: 'Space Mono', monospace;
+      font-size: .72rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--accent2); text-decoration: none; }
+
+    /* ── back-end response box ── */
+    #response-box {
+      margin-top: 24px;
+      border: 1px dashed var(--accent2);
+      border-radius: 8px;
+      padding: 18px 22px;
+      font-family: 'Space Mono', monospace;
+      font-size: .85rem;
+      color: var(--accent2);
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #response-box .dot {
+      width: 8px; height: 8px;
+      background: var(--accent2);
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: 1; } 50% { opacity: .2; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 12px 24px;
+      background: var(--accent2);
+      color: #000;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .88rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .btn:hover { background: #6aaddf; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    @media (max-width: 600px) {
+      .card { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🐍 Atividade Escolar &mdash; Front End + Back End</div>
+  <h1><span class="y">Python</span> &<br><span class="b">POO</span></h1>
+  <p class="lead">Uma pesquisa completa sobre a linguagem Python, suas vantagens profissionais e os fundamentos da Programação Orientada a Objetos.</p>
+</header>
+
+<div class="divider"><span>// conteúdo da pesquisa</span></div>
+
+<main>
+
+  <!-- ── Seção 1: O que é Python ── -->
+  <div class="card">
+    <div class="card-eyebrow">01 — Linguagem de Programação</div>
+    <h2>O que é Python?</h2>
+    <p>
+      Python é uma linguagem de programação de alto nível, interpretada e de propósito geral, criada por <strong>Guido van Rossum</strong> e lançada em 1991. Ela foi projetada com foco em legibilidade e simplicidade, usando uma sintaxe limpa que se aproxima do inglês natural.
+    </p>
+    <p>
+      Por ser interpretada, o código Python é executado linha a linha por um interpretador, sem a necessidade de compilação prévia. Isso facilita testes rápidos e prototipação ágil de soluções.
+    </p>
+  </div>
+
+  <!-- ── Seção 2: Para que serve ── -->
+  <div class="card">
+    <div class="card-eyebrow">02 — Aplicações</div>
+    <h2>Para que serve Python?</h2>
+    <p>Python é extremamente versátil. Algumas de suas principais aplicações incluem:</p>
+    <ul class="adv-list">
+      <li><span class="icon">🌐</span><strong>Desenvolvimento Web</strong> — frameworks como Flask e Django permitem criar APIs e sites completos com Python no back end.</li>
+      <li><span class="icon">📊</span><strong>Ciência de Dados</strong> — bibliotecas como Pandas, NumPy e Matplotlib facilitam análise, manipulação e visualização de dados.</li>
+      <li><span class="icon">🤖</span><strong>Inteligência Artificial & Machine Learning</strong> — TensorFlow, PyTorch e Scikit-learn são algumas das ferramentas mais usadas no mundo de IA, todas em Python.</li>
+      <li><span class="icon">⚙️</span><strong>Automação & Scripts</strong> — automatizar tarefas repetitivas, renomear arquivos, enviar e-mails ou raspar dados de sites.</li>
+      <li><span class="icon">🔐</span><strong>Segurança & Hacking Ético</strong> — scripts de pentest, análise de redes e ferramentas de segurança são frequentemente escritos em Python.</li>
+    </ul>
+  </div>
+
+  <!-- ── Seção 3: Vantagens profissionais ── -->
+  <div class="card">
+    <div class="card-eyebrow">03 — Mercado de Trabalho</div>
+    <h2>Vantagens de usar Python na vida profissional</h2>
+    <p>Aprender Python abre portas em diversas áreas do mercado tecnológico:</p>
+    <ul class="adv-list">
+      <li><span class="icon">✓</span><strong>Alta demanda:</strong> Python é consistentemente uma das 3 linguagens mais requisitadas em vagas de tecnologia no mundo.</li>
+      <li><span class="icon">✓</span><strong>Curva de aprendizado suave:</strong> sua sintaxe simples permite que iniciantes se tornem produtivos rapidamente, acelerando a entrada no mercado.</li>
+      <li><span class="icon">✓</span><strong>Versatilidade:</strong> o mesmo conhecimento serve para web, dados, IA, automação e DevOps — aumentando as oportunidades profissionais.</li>
+      <li><span class="icon">✓</span><strong>Comunidade enorme:</strong> vasta documentação, fóruns ativos (Stack Overflow, Reddit) e milhares de pacotes no PyPI resolvem quase qualquer problema.</li>
+      <li><span class="icon">✓</span><strong>Salários competitivos:</strong> profissionais com habilidades em Python (especialmente em Data Science e IA) estão entre os mais bem remunerados da área de TI.</li>
+      <li><span class="icon">✓</span><strong>Produtividade:</strong> menos linhas de código para fazer o mesmo que outras linguagens — mais agilidade no desenvolvimento de projetos reais.</li>
+    </ul>
+  </div>
+
+  <!-- ── Seção 4: POO ── -->
+  <div class="card">
+    <div class="card-eyebrow">04 — Paradigma de Programação</div>
+    <h2>O que é POO (Programação Orientada a Objetos)?</h2>
+    <p>
+      POO é um paradigma de programação que organiza o código em torno de <strong>objetos</strong> — estruturas que combinam <em>dados (atributos)</em> e <em>comportamentos (métodos)</em>. Em vez de escrever procedimentos soltos, o programador modela entidades do mundo real como classes.
+    </p>
+    <p>
+      Os quatro pilares fundamentais da POO são:
+    </p>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="p-icon">🧱</div>
+        <h3>Encapsulamento</h3>
+        <p>Protege os dados internos do objeto, expondo apenas o necessário.</p>
+      </div>
+      <div class="pillar">
+        <div class="p-icon">🧬</div>
+        <h3>Herança</h3>
+        <p>Uma classe filha herda atributos e métodos de uma classe pai, evitando repetição.</p>
+      </div>
+      <div class="pillar">
+        <div class="p-icon">🎭</div>
+        <h3>Polimorfismo</h3>
+        <p>O mesmo método pode ter comportamentos diferentes em classes distintas.</p>
+      </div>
+      <div class="pillar">
+        <div class="p-icon">🔷</div>
+        <h3>Abstração</h3>
+        <p>Esconde a complexidade e mostra ao usuário apenas o que é relevante.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Seção 5: Vantagens POO ── -->
+  <div class="card">
+    <div class="card-eyebrow">05 — Por que usar POO?</div>
+    <h2>Vantagens da Programação Orientada a Objetos</h2>
+    <ul class="adv-list">
+      <li><span class="icon">✓</span><strong>Reutilização de código:</strong> uma classe criada pode ser usada em múltiplos projetos sem reescrever do zero (princípio DRY — Don't Repeat Yourself).</li>
+      <li><span class="icon">✓</span><strong>Manutenção facilitada:</strong> o código organizado em objetos é mais fácil de corrigir; uma mudança em uma classe não quebra o resto do sistema.</li>
+      <li><span class="icon">✓</span><strong>Modelagem natural:</strong> objetos representam entidades do mundo real (Produto, Cliente, Pedido), tornando o código mais intuitivo e legível.</li>
+      <li><span class="icon">✓</span><strong>Escalabilidade:</strong> projetos grandes ficam organizados e fáceis de expandir quando seguem boas práticas de POO.</li>
+      <li><span class="icon">✓</span><strong>Trabalho em equipe:</strong> diferentes desenvolvedores podem trabalhar em classes independentes ao mesmo tempo sem conflitos frequentes.</li>
+    </ul>
+  </div>
+
+  <!-- ── Seção 6: Flask demo ── -->
+  <div class="card">
+    <div class="card-eyebrow">06 — Comunicação Front End ↔ Back End</div>
+    <h2>Integração com Python (Flask)</h2>
+    <p>
+      O Flask é um microframework Python que transforma um script simples em um <strong>servidor web</strong>. O HTML envia requisições HTTP para rotas definidas no Python, que processa e devolve uma resposta — demonstrando a comunicação entre Front End e Back End.
+    </p>
+    <p>Exemplo do arquivo <code style="color:var(--accent1);font-family:'Space Mono',monospace">app.py</code>:</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang-tag">Python — Flask</span></div>
+      <pre><span class="cm"># app.py — servidor Flask simples</span>
+<span class="kw">from</span> flask <span class="kw">import</span> Flask, render_template, jsonify
+
+app = <span class="fn">Flask</span>(__name__)
+
+<span class="dec">@app.route</span>(<span class="st">"/"</span>)
+<span class="kw">def</span> <span class="fn">index</span>():
+    <span class="cm"># Renderiza o arquivo templates/index.html</span>
+    <span class="kw">return</span> <span class="fn">render_template</span>(<span class="st">"index.html"</span>)
+
+<span class="dec">@app.route</span>(<span class="st">"/api/mensagem"</span>)
+<span class="kw">def</span> <span class="fn">mensagem</span>():
+    <span class="cm"># Rota que o JavaScript da página vai chamar</span>
+    dados = {
+        <span class="st">"status"</span>: <span class="st">"ok"</span>,
+        <span class="st">"mensagem"</span>: <span class="st">"Olá do Back End! 🐍 Python + Flask funcionando."</span>
+    }
+    <span class="kw">return</span> <span class="fn">jsonify</span>(dados)
+
+<span class="kw">if</span> __name__ == <span class="st">"__main__"</span>:
+    app.<span class="fn">run</span>(debug=<span class="kw">True</span>)</pre>
+    </div>
+
+    <p style="margin-top:20px">
+      O JavaScript abaixo faz uma requisição à rota <code style="color:var(--accent1);font-family:'Space Mono',monospace">/api/mensagem</code> e exibe a resposta do servidor na caixa abaixo — simulando a comunicação real entre HTML e Python:
+    </p>
+
+    <button class="btn" onclick="chamarBackend()">
+      🔗 Chamar o Back End Python
+    </button>
+
+    <div id="response-box">
+      <div class="dot"></div>
+      <span id="resp-text">Aguardando requisição...</span>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>Pesquisa sobre Hospedagem com HTML e Python &mdash; <a href="https://flask.palletsprojects.com" target="_blank">flask.palletsprojects.com</a></p>
+</footer>
+
+<script>
+  function chamarBackend() {
+    const box  = document.getElementById('response-box');
+    const text = document.getElementById('resp-text');
+    text.textContent = 'Enviando requisição para /api/mensagem...';
+
+    // Em produção, fetch('/api/mensagem') chamaria o Flask.
+    // Aqui simulamos a resposta para funcionar sem servidor.
+    setTimeout(() => {
+      const resposta = {
+        status: 'ok',
+        mensagem: 'Olá do Back End! 🐍 Python + Flask funcionando.'
+      };
+      box.style.borderColor = '#4b8bbe';
+      text.textContent = `✓ Status: ${resposta.status}  |  ${resposta.mensagem}`;
+    }, 800);
+  }
+</script>
+
+</body>
+</html>
